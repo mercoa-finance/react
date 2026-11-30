@@ -11,6 +11,7 @@ import { Dispatch, SetStateAction, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import { Mercoa } from '@mercoa/javascript'
 import { currencyCodeToSymbol } from '../lib/currency'
+import { downloadInvoicePdfFromPaymentPortal } from '../lib/downloadInvoicePdfFromPaymentPortal'
 import {
   AddBankAccountButton,
   AddCardButton,
@@ -99,15 +100,8 @@ export function ReceivablePaymentPortalV1({
 function InvoiceDetailsCard({ invoice, totalDisplay }: { invoice: Mercoa.InvoiceResponse; totalDisplay: string }) {
   const mercoaSession = useMercoaSession()
 
-  async function getPDFLink() {
-    if (!invoice?.id) return
-    const pdfLink = await mercoaSession.client?.invoice.document.generateInvoicePdf(invoice.id)
-    if (pdfLink?.uri) {
-      // open in new window
-      window.open(pdfLink.uri, '_blank')
-    } else {
-      toast.error('There was an issue generating the Invoice PDF. Please refresh and try again.')
-    }
+  function getPDFLink() {
+    void downloadInvoicePdfFromPaymentPortal(mercoaSession.token, invoice, mercoaSession.client)
   }
 
   return (
@@ -541,15 +535,8 @@ function PaymentCompleteV1({ invoice, totalDisplay }: { invoice: Mercoa.InvoiceR
       ? formatBankAccount(sourcePaymentMethod as Mercoa.PaymentMethodResponse.BankAccount)
       : sourcePaymentMethod?.type
 
-  async function getPDFLink() {
-    if (!invoice?.id) return
-    const pdfLink = await mercoaSession.client?.invoice.document.generateInvoicePdf(invoice.id)
-    if (pdfLink?.uri) {
-      // open in new window
-      window.open(pdfLink.uri, '_blank')
-    } else {
-      toast.error('There was an issue generating the Invoice PDF. Please refresh and try again.')
-    }
+  function getPDFLink() {
+    void downloadInvoicePdfFromPaymentPortal(mercoaSession.token, invoice, mercoaSession.client)
   }
 
   const receiptData: { name: string; value: string }[] = [

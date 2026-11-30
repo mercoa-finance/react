@@ -1,8 +1,7 @@
 import dayjs from 'dayjs'
-import { toast } from 'react-toastify'
 import { Mercoa } from '@mercoa/javascript'
 import { MercoaButton, useMercoaSession } from '../../../../../../../../../components'
-import { formatPaymentSource } from '../utils'
+import { downloadInvoicePdfFromPaymentPortal, formatPaymentSource } from '../utils'
 
 export function PaymentCompleteV2({
   invoice,
@@ -15,15 +14,8 @@ export function PaymentCompleteV2({
 
   const formattedPaymentMethod = formatPaymentSource(invoice.paymentSource)
 
-  async function getPDFLink() {
-    if (!invoice?.id) return
-    const pdfLink = await mercoaSession.client?.invoice.document.generateInvoicePdf(invoice.id)
-    if (pdfLink?.uri) {
-      // open in new window
-      window.open(pdfLink.uri, '_blank')
-    } else {
-      toast.error('There was an issue generating the Invoice PDF. Please refresh and try again.')
-    }
+  function getPDFLink() {
+    void downloadInvoicePdfFromPaymentPortal(mercoaSession.token, invoice, mercoaSession.client)
   }
 
   const receiptData: { name: string; value: string }[] = [
