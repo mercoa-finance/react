@@ -1,8 +1,8 @@
 import { ArrowDownTrayIcon, PrinterIcon } from '@heroicons/react/24/outline'
 import dayjs from 'dayjs'
-import { toast } from 'react-toastify'
 import { Mercoa } from '@mercoa/javascript'
 import { MercoaButton, useMercoaSession } from '../../../../../../../../../components'
+import { downloadInvoicePdfFromPaymentPortal } from '../utils'
 
 export function ReceivableDetailsCardV2({
   invoice,
@@ -13,15 +13,8 @@ export function ReceivableDetailsCardV2({
 }) {
   const mercoaSession = useMercoaSession()
 
-  async function getPDFLink() {
-    if (!invoice?.id) return
-    const pdfLink = await mercoaSession.client?.invoice.document.generateInvoicePdf(invoice.id)
-    if (pdfLink?.uri) {
-      // open in new window
-      window.open(pdfLink.uri, '_blank')
-    } else {
-      toast.error('There was an issue generating the Invoice PDF. Please refresh and try again.')
-    }
+  function getPDFLink() {
+    void downloadInvoicePdfFromPaymentPortal(mercoaSession.token, invoice, mercoaSession.client)
   }
 
   return (
